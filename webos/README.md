@@ -104,7 +104,7 @@ may not contain them. A passing ARM CI test is not a successful test on your TV.
 CI artifacts expire and require GitHub access. A green overall run does not guarantee a legacy
 artifact exists: legacy jobs are allowed to fail. Runtime-input mirror releases contain build
 dependencies, not an installable TV app. Legacy release publication also requires its licence notices;
-see [release.yml](.github/workflows/release.yml).
+see [release.yml](../.github/workflows/release.yml).
 
 ## Dependencies
 
@@ -134,8 +134,8 @@ The documented path is **Linux**, matching CI's Ubuntu 24.04 environment. A host
 TV package build are separate tasks. Run the following from a fresh clone:
 
 ```sh
-git clone https://github.com/sostk/cloudstream-webos-native.git
-cd cloudstream-webos-native
+git clone https://github.com/Darshaannn/Any-TV.git
+cd Any-TV/webos
 export CSWEB_SRC="$PWD"
 tools/fetch-kit.sh
 ```
@@ -175,7 +175,7 @@ python3 -m unittest discover -s tests -v
 The desktop binary is
 `external/webos-native-app-kit/build/host-debug/extra-apps/csweb-tv/csweb-tv`.
 Use arrows, Enter and Escape for navigation. A working GL display is needed for graphical tests;
-headless CI uses Mesa. See [CI](.github/workflows/ci.yml) for the separate ASan configuration.
+headless CI uses Mesa. See [CI](../.github/workflows/ci.yml) for the separate ASan configuration.
 
 **Host tests do not install a host plugin runtime.** The app looks for
 `runtime/dist/runtime-$(uname -m)`; building the main TV runtime below produces AArch64 files,
@@ -229,7 +229,7 @@ export WEBOS_NDK="$HOME/webos-ndk/arm-webos-linux-gnueabi_sdk-buildroot"
 ```
 
 Keep `WEBOS_NDK` set in the shell where you configure the TV build. The authoritative CI setup
-is [.github/actions/webos-ndk/action.yml](.github/actions/webos-ndk/action.yml).
+is [../.github/actions/webos-ndk/action.yml](../.github/actions/webos-ndk/action.yml).
 
 ### 5. Build and check the main IPK
 

@@ -2631,6 +2631,72 @@ class ResultViewModel2 : ViewModel() {
             // set api
             val api = APIHolder.getApiFromNameNull(apiName) ?: APIHolder.getApiFromUrlNull(url)
             if (api == null) {
+                // Independent AniList catalogue details when no playback provider exists.
+                if (apiName == "AniList" || url.contains("anilist.co/anime/")) {
+                    val result = try {
+                        com.lagradost.cloudstream3.syncproviders.providers.AniListApi()
+                            .load(null, url)
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Throwable) {
+                        _page.postValue(
+                            Resource.Failure(
+                                false,
+                                e.localizedMessage ?: "Failed to load AniList metadata"
+                            )
+                        )
+                        return@ioSafe
+                    }
+                    if (result == null) {
+                        _page.postValue(
+                            Resource.Failure(
+                                false,
+                                "No metadata found on AniList"
+                            )
+                        )
+                        return@ioSafe
+                    }
+                    val title = result.title ?: result.synonyms?.firstOrNull() ?: "AniList"
+                    val plotParts = listOfNotNull(
+                        result.synopsis?.replace(Regex("<[^>]*>"), "")?.trim(),
+                        result.nextAiring?.let { "Next episode: Ep ${it.episode}" },
+                        "Metadata only — no playback extension installed."
+                    )
+                    _page.postValue(
+                        Resource.Success(
+                            ResultData(
+                                url = url,
+                                tags = result.genres ?: emptyList(),
+                                actors = result.actors,
+                                actorsText = null,
+                                comingSoon = result.airStatus == ShowStatus.Ongoing && result.nextAiring != null,
+                                backgroundPosterUrl = result.backgroundPosterUrl ?: result.posterUrl,
+                                title = title,
+                                syncData = emptyMap(),
+                                posterImage = result.posterUrl,
+                                posterBackgroundImage = result.backgroundPosterUrl ?: result.posterUrl,
+                                logoUrl = null,
+                                plotText = txt(plotParts.joinToString("\n\n")),
+                                apiName = txt("AniList"),
+                                ratingText = result.publicScore?.let { txt(it.toString()) },
+                                contentRatingText = null,
+                                vpnText = null,
+                                metaText = txt("Metadata only"),
+                                durationText = result.duration?.let { txt("$it min") },
+                                onGoingText = result.airStatus?.let { txt(it.name) },
+                                noEpisodesFoundText = txt("No playback extension installed"),
+                                titleText = txt(title),
+                                typeText = txt("Anime"),
+                                yearText = null,
+                                nextAiringDate = result.nextAiring?.let { txt("Ep ${it.episode}") },
+                                nextAiringEpisode = result.nextAiring?.let { txt("Episode ${it.episode}") },
+                                plotHeaderText = txt("Synopsis"),
+                            )
+                        )
+                    )
+                    _episodes.postValue(Resource.Success(emptyList()))
+                    return@ioSafe
+                }
                 _page.postValue(
                     Resource.Failure(
                         false,

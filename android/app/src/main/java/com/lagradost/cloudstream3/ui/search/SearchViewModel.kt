@@ -12,7 +12,6 @@ import com.lagradost.cloudstream3.HomePageList
 import com.lagradost.cloudstream3.SearchResponse
 import com.lagradost.cloudstream3.TvType
 import com.lagradost.cloudstream3.amap
-import com.lagradost.cloudstream3.newAnimeSearchResponse
 import com.lagradost.cloudstream3.syncproviders.providers.AniListApi
 import com.lagradost.cloudstream3.mvvm.Resource
 import com.lagradost.cloudstream3.mvvm.debugAssert
@@ -249,24 +248,20 @@ class SearchViewModel : ViewModel() {
                 if (currentSearchIndex != currentIndex) return@withContext // this should prevent rewrite of existing data bug
 
                 // Independent AniList anime catalogue search when no playback providers are installed
-                // (or none returned results). Keeps metadata discovery separate from playback resolution.
-                if (expandableSearches.isEmpty() && !isQuickSearch) {
-                    val aniListResults = runCatching {
-                        AniListApi().search(null, query)
-                    }.getOrNull().orEmpty().map { item ->
-                        newAnimeSearchResponse(
-                            name = item.name,
-                            url = item.url,
-                            type = TvType.Anime,
-                            fix = false
-                        ) {
-                            posterUrl = item.posterUrl
-                            apiName = "AniList (Catalogue)"
+                // or all returned empty results. Reuses SyncSearchResult directly (preserves syncId).
+                if (expandableSearches.values.all { it.list.isEmpty() } && !isQuickSearch) {
+                    val aniListResults = try {
+                        AniListApi().search(null, query).orEmpty().map {
+                            it.copy(type = TvType.Anime)
                         }
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (_: Throwable) {
+                        emptyList()
                     }
                     if (currentSearchIndex != currentIndex) return@withContext
                     if (aniListResults.isNotEmpty()) {
-                        expandableSearches["AniList (Catalogue)"] =
+                        expandableSearches["AniList"] =
                             ExpandableSearchList(aniListResults, 1, false)
                     }
                 }
